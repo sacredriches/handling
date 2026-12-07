@@ -71,7 +71,8 @@
   "OTBD": 7,
   "LEMG": 12,
   "EDDB": 11,
-  "FNLU": 32
+  "FNLU": 32,
+    "LIRA": 15
  },
  "_kural": "Panelde butun meydanlarda handlers NESNE bicimindedir (bakim islemi 19 Kas 2026'da calistirildi, updatedAt degerleri korundu). Tek alanlik merge guvenlidir. Yeni bir handler anahtari yazmadan once anahtarin var oldugunu dogrula: olmayan anahtara merge yapmak bos bir handler yaratir.",
  "objectForm": "ALL",
