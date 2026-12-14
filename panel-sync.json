@@ -74,7 +74,7 @@
   "FNLU": 32,
   "LIRA": 16,
   "EDDK": 7,
-  "UTDD": 14,
+  "UTDD": 16,
   "WSSL": 1,
   "WSSS": 1,
   "EINN": 12,
@@ -89,7 +89,8 @@
   "EDSB": 7,
   "ORSJ": 18,
   "HBBA": 14,
-  "OMAA": 2
+  "OMAA": 2,
+  "LEBL": 18
  },
  "_kural": "Panelde butun meydanlarda handlers NESNE bicimindedir (bakim islemi 19 Kas 2026'da calistirildi, updatedAt degerleri korundu). Tek alanlik merge guvenlidir. Yeni bir handler anahtari yazmadan once anahtarin var oldugunu dogrula: olmayan anahtara merge yapmak bos bir handler yaratir.",
  "objectForm": "ALL",
