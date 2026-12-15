@@ -96,7 +96,10 @@
     "OMDB": 1,
     "HKJK": 7,
     "HKMO": 1,
-    "LEMD": 21
+    "LEMD": 21,
+    "BIKF": 4,
+    "BIRK": 1,
+    "BIAR": 1
   },
   "_kural": "Panelde butun meydanlarda handlers NESNE bicimindedir (bakim islemi 19 Kas 2026'da calistirildi, updatedAt degerleri korundu). Tek alanlik merge guvenlidir. Yeni bir handler anahtari yazmadan once anahtarin var oldugunu dogrula: olmayan anahtara merge yapmak bos bir handler yaratir.",
   "objectForm": "ALL",
