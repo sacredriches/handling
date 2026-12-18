@@ -1,6 +1,6 @@
 {
   "_note": "ICAO -> son teyit edilen panel (artifact db) surumu. db_write ile yanlis ifVersion gondererek alinan 409 cevabi canli surumu doner; buradaki sayiyla ayniysa handling-database.json panelle ayni demektir ve db_get gerekmez.",
-  "_updated": "2026-12-15",
+  "_updated": "2026-12-18",
   "airports": {
     "OERK": 34,
     "LFBO": 4,
@@ -11,7 +11,7 @@
     "LYTV": 17,
     "LIML": 36,
     "LIRF": 6,
-    "LLBG": 32,
+    "LLBG": 33,
     "VABB": 13,
     "LMML": 12,
     "LROP": 14,
