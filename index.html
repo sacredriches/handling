@@ -669,7 +669,7 @@ function tripSum(a){
     (otH?(otN?`<span class="ts on">Outside working hours: ${otN} h · Handling Overtime Fee</span>`:`<span class="ts">Within working hours</span>`):"");
 }
 const hash = location.hash.replace("#","");
-if(hash==="manage"||hash==="yonetim") state.tab="admin"; else if(/^[A-Za-z]{4}$/.test(hash)) state.ap=hash.toUpperCase();
+if(hash==="manage"||hash==="yonetim") state.tab="admin"; else if(/^([A-Za-z]{4}|overflight)$/i.test(hash)) state.ap=hash.toUpperCase();
 
 /* ---------- helpers ---------- */
 const fmt=(v,cur)=>(cur?(CUR_SYM[cur]||cur+" "):"")+Number(v).toLocaleString("en-US",{maximumFractionDigits:2});
@@ -893,6 +893,21 @@ function bindFuel(){ const i=document.getElementById("fuelIn"); if(!i) return;
     i.value=fuelTxt(FUEL.price); showFuel(); setTimeout(()=>{ if(fuelCls==="ok"){ fuelMsg=""; fuelCls=""; showFuel(); } },2500); };
   i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); i.blur(); } else if(e.key==="Escape"){ i.value=fuelTxt(FUEL.price); i.classList.remove("bad"); fuelMsg=""; fuelCls=""; i.blur(); } };
   i.onblur=save; }
+/* ülke üst geçiş izinleri: istasyon listesinin en sonunda tek satır; hiçbir meydan toplamına girmez */
+const PERMITS=[
+  {country:"DR Congo",company:"GAS",price:130,cur:"USD",unit:"each way",src:"INV-10778",date:"2026-05-06"},
+  {country:"Myanmar",company:"Wah Wah",price:100,cur:"USD",unit:"permit (round trip)",src:"FF/NOV/2026",date:"2026-12-02"},
+  {country:"Republic of Congo",company:"GAS",price:50,cur:"USD",unit:"each way",src:"INV-10778",date:"2026-05-06"},
+  {country:"Uganda",company:"GAS",price:50,cur:"USD",unit:"each way",src:"INV-10778",date:"2026-05-06"}
+];
+const PERMIT_KEY="OVERFLIGHT";
+const permitRow=()=>("overflight permits "+PERMITS.map(p=>p.country+" "+p.company).join(" ")).toLowerCase().includes((state.q||"").toLowerCase())?`<div class="ap" role="listitem" tabindex="0" data-icao="${PERMIT_KEY}" aria-current="${state.ap===PERMIT_KEY}"><span class="code" style="grid-column:1/3">Overflight Permits</span><span class="price upd">${PERMITS.length} countries</span></div>`:"";
+function renderPermits(el){
+  const L='style="text-align:left"';
+  el.innerHTML=`<section class="card"><div class="card-h"><h2>Overflight Permits</h2><span class="sub">Not included in airport totals</span></div><div class="card-b tbl-wrap"><table>
+    <thead><tr><th ${L}>Country</th><th ${L}>Company</th><th ${L}>Price</th><th ${L}>Invoice</th></tr></thead>
+    <tbody>${PERMITS.map(p=>`<tr><td ${L}>${esc(p.country)}</td><td ${L}>${esc(p.company)}</td><td ${L}><span class="num">${p.price} ${p.cur}</span> / ${esc(p.unit)}</td><td ${L}>${esc(p.src)} · ${isoToDmy(p.date)}</td></tr>`).join("")}</tbody></table></div></section>`;
+}
 const matches=a=>!state.q||a.icao.toLowerCase().includes(state.q.toLowerCase())||a.handlers.some(h=>h.name.toLowerCase().includes(state.q.toLowerCase()));
 function renderList(){
   /* yeşil tikli (faturayla doğrulanan) meydanlar üstte, sonra yeşil tiksiz, sonra diğerleri; her grup alfabetik */
@@ -903,7 +918,7 @@ function renderList(){
     const s=summary(a,state.ac);
     return `<div class="ap ${s.best?"":"dim"}" role="listitem" tabindex="0" data-icao="${a.icao}" aria-current="${a.icao===state.ap}">
       <span class="code ${a.verified?"ver":""}" ${a.verified?`title="${esc(a.verified)}"`:""}>${a.icao}${a.verified&&a.tick!==false?`<span class="vtick" aria-label="Verified against invoice">✓</span>`:""}</span><span class="meta">${a.handlers.length} handler · ${a.currency||"currency ?"}</span><span class="price upd" title="${esc(ageInfo(a).tip)}">${esc(ageInfo(a).short)}</span></div>`;
-  }).join("")||`<div class="empty">No airport matches the search.</div>`;
+  }).join("")+permitRow()||`<div class="empty">No airport matches the search.</div>`;
   el.querySelectorAll(".ap").forEach(r=>{r.onclick=()=>selectAp(r.dataset.icao);r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectAp(r.dataset.icao);}};});
 }
 function selectAp(icao){
@@ -937,6 +952,7 @@ function updCell(td,c,sv,v){
 const H_TYPES=["FBO","HANDLER","FLIGHT SUPPORT","SUPERVISING AGENT"];
 const typeTag=h=>h&&h.type?`<span class="h-type">${esc(h.type)}</span>`:"";
 function renderDetail(partial){
+  if(state.ap===PERMIT_KEY){ renderPermits(document.getElementById("detail")); return; }
   const el=document.getElementById("detail"), a=DATA.find(x=>x.icao===state.ap);
   if(!a){ el.innerHTML=""; return; }
   const s=summary(a,state.ac), cur=a.currency, chips=[];
@@ -1130,7 +1146,7 @@ function renderPanel(){
     const g=document.getElementById("goAdmin"); if(g) g.onclick=()=>{setTab("admin");startNew();};
     return;
   }
-  if(!DATA.some(a=>a.icao===state.ap)) state.ap=DATA[0].icao;
+  if(state.ap!==PERMIT_KEY&&!DATA.some(a=>a.icao===state.ap)) state.ap=DATA[0].icao;
   renderKpis(); renderList(); renderDetail(); renderOverview();
 }
 document.getElementById("q").oninput=e=>{state.q=e.target.value.trim();renderList();renderOverview();};
