@@ -894,19 +894,32 @@ function bindFuel(){ const i=document.getElementById("fuelIn"); if(!i) return;
   i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); i.blur(); } else if(e.key==="Escape"){ i.value=fuelTxt(FUEL.price); i.classList.remove("bad"); fuelMsg=""; fuelCls=""; i.blur(); } };
   i.onblur=save; }
 /* ülke üst geçiş izinleri: istasyon listesinin en sonunda tek satır; hiçbir meydan toplamına girmez */
+const AFS={company:"Asia Flight Services",src:"Price Sheet V8.4",date:"2026-10-29"}, GAS_P={company:"GAS",src:"INV-10778",date:"2026-05-06"};
+/* USD; one: tek yön, rt: gidiş-dönüş, urgent: acil fiyat, extra: ayrıca faturaya gelen yerel ücret */
 const PERMITS=[
-  {country:"DR Congo",company:"GAS",price:130,cur:"USD",unit:"each way",src:"INV-10778",date:"2026-05-06"},
-  {country:"Myanmar",company:"Wah Wah",price:100,cur:"USD",unit:"permit (round trip)",src:"FF/NOV/2026",date:"2026-12-02"},
-  {country:"Republic of Congo",company:"GAS",price:50,cur:"USD",unit:"each way",src:"INV-10778",date:"2026-05-06"},
-  {country:"Uganda",company:"GAS",price:50,cur:"USD",unit:"each way",src:"INV-10778",date:"2026-05-06"}
+  {country:"Bangladesh",one:50,rt:100,urgent:"100 per leg",extra:"CAAB portal 195 + 7% VAT per leg",...AFS},
+  {country:"Cambodia",one:50,rt:75,urgent:"75 / 100 · under 24h 150 / 200",extra:"DCA fee 50 per leg",...AFS},
+  {country:"DR Congo",one:130,rt:260,...GAS_P},
+  {country:"Indonesia",one:150,rt:300,urgent:"300 per permit",...AFS},
+  {country:"Laos",one:50,rt:75,urgent:"75 / 100 · under 24h 150 / 200",...AFS},
+  {country:"Malaysia",one:150,rt:300,urgent:"250 per leg",...AFS},
+  {country:"Myanmar",one:50,rt:75,urgent:"on quote, up to 500",...AFS},
+  {country:"Myanmar",one:100,rt:100,company:"Wah Wah",src:"FF/NOV/2026",date:"2026-12-02"},
+  {country:"Papua New Guinea",one:185,rt:370,urgent:"225 per leg",...AFS},
+  {country:"Philippines",one:100,rt:200,urgent:"200",...AFS},
+  {country:"Republic of Congo",one:50,rt:100,...GAS_P},
+  {country:"Thailand",one:50,rt:75,urgent:"75 / 100 · under 24h 150 / 200",...AFS},
+  {country:"Uganda",one:50,rt:100,...GAS_P},
+  {country:"Vietnam",one:50,rt:75,urgent:"75 / 100 · under 24h 150 / 200",...AFS}
 ];
 const PERMIT_KEY="OVF";
-const permitRow=()=>("ovf overflight permits "+PERMITS.map(p=>p.country+" "+p.company).join(" ")).toLowerCase().includes((state.q||"").toLowerCase())?`<div class="ap" role="listitem" tabindex="0" data-icao="${PERMIT_KEY}" aria-current="${state.ap===PERMIT_KEY}"><span class="code">OVF</span><span class="meta">Overflight Permits</span><span class="price upd">${PERMITS.length} countries</span></div>`:"";
+const permitRow=()=>("ovf overflight permits "+PERMITS.map(p=>p.country+" "+p.company).join(" ")).toLowerCase().includes((state.q||"").toLowerCase())?`<div class="ap" role="listitem" tabindex="0" data-icao="${PERMIT_KEY}" aria-current="${state.ap===PERMIT_KEY}"><span class="code">OVF</span><span class="meta">Overflight Permits</span><span class="price upd">${new Set(PERMITS.map(p=>p.country)).size} countries</span></div>`:"";
 function renderPermits(el){
-  const L='style="text-align:left"';
-  el.innerHTML=`<section class="card"><div class="card-h"><h2>Overflight Permits</h2><span class="sub">Not included in airport totals</span></div><div class="card-b tbl-wrap"><table>
-    <thead><tr><th ${L}>Country</th><th ${L}>Company</th><th ${L}>Price</th><th ${L}>Invoice</th></tr></thead>
-    <tbody>${PERMITS.map(p=>`<tr><td ${L}>${esc(p.country)}</td><td ${L}>${esc(p.company)}</td><td ${L}><span class="num">${p.price} ${p.cur}</span> / ${esc(p.unit)}</td><td ${L}>${esc(p.src)} · ${isoToDmy(p.date)}</td></tr>`).join("")}</tbody></table></div></section>`;
+  const L='style="text-align:left"', td=(v,sub)=>`<td ${L}>${v||"—"}${sub?`<span class="usd">${sub}</span>`:""}</td>`;
+  el.innerHTML=`<section class="card"><div class="card-h"><h2>Overflight Permits</h2><span class="sub">USD · not included in airport totals</span></div><div class="card-b tbl-wrap"><table>
+    <thead><tr>${["Country","Company","One way","Round trip","Urgent (under 3 days)"].map(h=>`<th ${L}>${h}</th>`).join("")}</tr></thead>
+    <tbody>${PERMITS.map(p=>`<tr>${td(esc(p.country),p.extra&&"+ "+esc(p.extra))}${td(esc(p.company),esc(p.src)+" · "+isoToDmy(p.date))}${td(`<span class="num">${p.one}</span>`)}${td(`<span class="num">${p.rt}</span>`)}${td(esc(p.urgent||""))}</tr>`).join("")}</tbody></table>
+    <p style="margin:12px 0 0;font-size:13px;color:var(--ink-2)">Asia Flight Services: local VAT extra. Change of permit 25 (urgent 50), Philippines 100, Malaysia / Papua New Guinea / Indonesia on quote. No refund on cancellation. ATC charges paid by them: +10%, minimum 25 per bill.</p></div></section>`;
 }
 const matches=a=>!state.q||a.icao.toLowerCase().includes(state.q.toLowerCase())||a.handlers.some(h=>h.name.toLowerCase().includes(state.q.toLowerCase()));
 function renderList(){
