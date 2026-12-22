@@ -436,6 +436,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px sol
       </div>
       <div class="tabs" role="tablist">
         <button type="button" role="tab" id="tab-panel" aria-selected="true">Panel</button>
+        <button type="button" role="tab" id="tab-permits" aria-selected="false">Overflight Permits</button>
         <button type="button" role="tab" id="tab-admin" aria-selected="false">Manage</button>
       </div>
     </div>
@@ -455,6 +456,9 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px sol
       <div class="detail" id="detail"></div>
     </div>
   </div>
+
+  <!-- ===== OVERFLIGHT PERMITS VIEW ===== -->
+  <div id="view-permits" hidden></div>
 
   <!-- ===== ADMIN VIEW ===== -->
   <div id="view-admin" hidden>
@@ -844,17 +848,33 @@ function usdTxt(v,cur){ const u=usd(v,cur); return u===null?"":"$"+u.toLocaleStr
 function usdTxtT(v,cur){ const u=usd(v,cur); return u===null?"":"$"+Math.round(u).toLocaleString("en-US")+" USD"; }
 function fmtDate(iso){ try{ return new Date(iso).toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
 
+/* ---------- overflight permits: one row per country, never part of an airport total ---------- */
+const PERMITS=[
+  {country:"DR Congo",company:"GAS",price:130,cur:"USD",unit:"each way",src:"INV-10778",date:"2026-05-06"},
+  {country:"Myanmar",company:"Wah Wah",price:100,cur:"USD",unit:"permit (round trip)",src:"FF/NOV/2026",date:"2026-12-02"},
+  {country:"Republic of Congo",company:"GAS",price:50,cur:"USD",unit:"each way",src:"INV-10778",date:"2026-05-06"},
+  {country:"Uganda",company:"GAS",price:50,cur:"USD",unit:"each way",src:"INV-10778",date:"2026-05-06"}
+];
+function renderPermits(){
+  document.getElementById("view-permits").innerHTML=`<section class="card"><div class="card-h"><h2>Overflight Permits</h2><span class="sub">Not included in airport totals</span></div><div class="card-b tbl-wrap"><table>
+    <thead><tr><th style="text-align:left">Country</th><th style="text-align:left">Company</th><th style="text-align:left">Price</th><th style="text-align:left">Invoice</th></tr></thead>
+    <tbody>${PERMITS.map(p=>`<tr><td style="text-align:left">${p.country}</td><td style="text-align:left">${p.company}</td><td style="text-align:left"><span class="num">${p.price} ${p.cur}</span> / ${p.unit}</td><td style="text-align:left">${p.src} · ${isoToDmy(p.date)}</td></tr>`).join("")}</tbody></table></div></section>`;
+}
+
 /* ---------- tabs ---------- */
 function setTab(t){
   state.tab=t;
   document.getElementById("tab-panel").setAttribute("aria-selected",t==="panel");
   document.getElementById("tab-admin").setAttribute("aria-selected",t==="admin");
+  document.getElementById("tab-permits").setAttribute("aria-selected",t==="permits");
   document.getElementById("view-panel").hidden=t!=="panel";
+  document.getElementById("view-permits").hidden=t!=="permits";
   document.getElementById("view-admin").hidden=t!=="admin";
   try{ history.replaceState(null,"",t==="admin"?"#manage":(state.ap?"#"+state.ap:"#")); }catch(e){}
-  t==="admin"?renderAdmin():renderPanel();
+  t==="admin"?renderAdmin():t==="permits"?renderPermits():renderPanel();
 }
 document.getElementById("tab-panel").onclick=()=>setTab("panel");
+document.getElementById("tab-permits").onclick=()=>setTab("permits");
 document.getElementById("tab-admin").onclick=()=>setTab("admin");
 
 /* =================== PANEL =================== */
