@@ -945,7 +945,7 @@ function updCell(td,c,sv,v){
   if(!u.d) return td;
   const pv=u.prev!==undefined&&u.prev!==null?(isNum(u.prev)?fmt(u.prev):String(u.prev)):null;
   const tip=[u.a?"Approximate (latest source document of this handler)":"Price confirmed by document",u.src?"Source: "+u.src:"",pv?"Previous: "+pv+(u.pd?" ("+updDmy(u.pd)+")":""):""].filter(Boolean).join(" · ");
-  const tag=`<span class="usd upd-d" title="${esc(tip)}">${u.a?"≈ ":""}${updDmy(u.d)}${pv?`<span class="upd-prev">was ${esc(pv)}${u.pd?" · "+updDmy(u.pd):""}</span>`:""}</span>`;
+  const tag=`<span class="usd upd-d" title="${esc(tip)}">${updDmy(u.d)}${pv?`<span class="upd-prev">was ${esc(pv)}${u.pd?" · "+updDmy(u.pd):""}</span>`:""}</span>`;
   const k=td.lastIndexOf("</td>"); return k<0?td:td.slice(0,k)+tag+td.slice(k);
 }
 /* Handler tipi (FBO / HANDLER / FLIGHT SUPPORT): fiyat tablosunda ve karşılaştırmada ismin altında (h.type) */
