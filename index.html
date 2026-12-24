@@ -534,6 +534,8 @@ function pkCost(v,H){
   if(r.perNight&&isNum(r.price)) return Math.round(pkNights()*r.price*100)/100;
   H=Math.max(H,0); const free=r.free||0, bands=(r.bands||[]).filter(b=>isNum(b[0])&&isNum(b[1])).sort((x,y)=>x[0]-y[0]);
   if(H<=free+1e-9) return 0;
+  /* calDay: takvim günü başına (ör. EGKB Jetex: ilk 2 saat ücretsiz, her gün yerel gece yarısında biter): dokunulan yerel gün sayısı × price */
+  if(r.calDay&&isNum(r.price)) return Math.round((trip().ok?pkNights()+1:Math.ceil(H/24-1e-9))*r.price*100)/100;
   /* tiers + rate: kalış süresine göre çarpan (DIAL Delhi): ücretsiz saatten sonra faturalanan saatler kademeli; tiers=[[toplam kalış saati üst sınırı, çarpan],...]; wholeAfter: kalış bu saati aşarsa bütün faturalanan saatler son çarpanla */
   if(isNum(r.rate)&&Array.isArray(r.tiers)&&r.tiers.length){ const b=Math.max(0,Math.ceil(H-free-1e-9)), T=r.tiers.slice().sort((x,y)=>x[0]-y[0]), lastM=T[T.length-1][1];
     if(isNum(r.wholeAfter)&&H>r.wholeAfter+1e-9) return Math.round(b*lastM*r.rate*100)/100;
@@ -563,6 +565,7 @@ function pkDesc(v,cur){
   if(typeof r.desc==="string"&&r.desc.trim()) return r.desc;
   if(r.perNight&&isNum(r.price)) return `per night ${fmt(r.price,cur)} (no charge without overnight)`;
   const parts=[]; if(r.free) parts.push(`first ${hrsTxt(r.free)} free`);
+  if(r.calDay&&isNum(r.price)) return [...parts,`${fmt(r.price,cur)} per calendar day`].join(" · ");
   if(isNum(r.price2)&&isNum(r.after2)&&isNum(r.price)) return [...parts,`hourly ${fmt(r.price,cur)} (first ${r.after2} h)`,`then hourly ${fmt(r.price2,cur)}`].join(" · ");
   if(isNum(r.after)&&isNum(r.day24)) return [...parts,`up to ${hrsTxt(r.after)} hourly ${fmt(r.price||0,cur)}`,`if exceeded, each started 24 h ${fmt(r.day24,cur)}`].join(" · ");
   if(isNum(r.day24)&&isNum(r.price)) return [...parts,`hourly ${fmt(r.price,cur)}`,`max ${fmt(r.day24,cur)} per 24 h`].join(" · ");
