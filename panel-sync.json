@@ -1,6 +1,6 @@
 {
   "_note": "ICAO -> son teyit edilen panel (artifact db) surumu. db_write ile yanlis ifVersion gondererek alinan 409 cevabi canli surumu doner; buradaki sayiyla ayniysa handling-database.json panelle ayni demektir ve db_get gerekmez.",
-  "_updated": "2026-12-24",
+  "_updated": "2026-12-25",
   "airports": {
     "DGAA": 7,
     "OERK": 50,
@@ -126,7 +126,7 @@
     "UAII": 14,
     "UGTB": 19,
     "ZSSS": 7,
-    "VVPQ": 2
+    "VVPQ": 3
   },
   "_kural": "Panelde butun meydanlarda handlers NESNE bicimindedir (bakim islemi 19 Kas 2026'da calistirildi, updatedAt degerleri korundu). Tek alanlik merge guvenlidir. Yeni bir handler anahtari yazmadan once anahtarin var oldugunu dogrula: olmayan anahtara merge yapmak bos bir handler yaratir.",
   "objectForm": "ALL",
