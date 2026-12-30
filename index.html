@@ -596,7 +596,7 @@ function pkHours(v){ const t=trip(); if(!t.ok) return 24;
 /* hrWin.price: two hourly rates in one parking row (e.g. VDTI AFS day 16.3632 / night 03:00–06:00 8.39125) */
 function pkWin2(v){ const t=trip(); if(!t.ok) return Math.round(24*v.price*100)/100; const out=Math.floor(Math.max(0,t.hrs-winHrs(v.hrWin.from,v.hrWin.to))+1e-9), tot=Math.ceil(t.hrs-1e-9); return Math.round((out*(v.price||0)+Math.max(0,tot-out)*v.hrWin.price)*100)/100; }
 /* overnightOnly: charged only when the stay goes over midnight (local arrival date ≠ departure date), e.g. LGRP Jetset parking permission */
-function amt(s,v){ if(s&&s.unit==="pct") return null; if(s&&s.overnightOnly&&!ovAuto()) return isNum(v)?0:null; if(s&&s.unit==="paxt") return pxtTotal(s,v); if(s&&s.unit==="day"&&isPk(v)&&v.hrWin&&isNum(v.hrWin.price)) return pkWin2(v); if(s&&s.unit==="day") return pkCost(v,pkHours(v)); return isNum(v)?v*mult(s):null; }
+function amt(s,v){ if(s&&s.unit==="pct") return null; if(s&&s.overnightOnly&&!ovAuto()) return isNum(v)||isPk(v)?0:null; if(s&&s.unit==="paxt") return pxtTotal(s,v); if(s&&s.unit==="day"&&isPk(v)&&v.hrWin&&isNum(v.hrWin.price)) return pkWin2(v); if(s&&s.unit==="day") return pkCost(v,pkHours(v)); return isNum(v)?v*mult(s):null; }
 const paxIsArr=s=>/arriv|inbound|disembark|incoming/i.test(s&&s.name||"");
 /* çocuk/yetişkin: adında child geçen kalem çocuk sayısıyla, adult geçen kalem (toplam − çocuk) ile; diğerleri toplam yolcuyla */
 const paxKind=s=>/\bchild|\binfant|çocuk/i.test(s&&s.name||"")?"ch":/\badult|yetişkin/i.test(s&&s.name||"")?"ad":"";
@@ -1035,7 +1035,7 @@ function renderDetail(partial){
       return `<tr><td>${sv.sub?`<span class="svc-nm">${esc(sv.name)}<small>${esc(sv.sub)}</small></span>`:esc(sv.name)}${inBasket(sv)?`<span class="tick-w"><label class="tick-l" title="Untick to remove this service from this calculation"><input type="checkbox" data-off="${i}" ${isOff(a,i)?"":"checked"} aria-label="${esc(sv.name)} in total"> in total</label></span>`:`<span class="tick-w"><label class="tick-l" title="Tick to add this service to the total"><input type="checkbox" data-tick="${i}" ${isTick(a,i)?"checked":""} aria-label="${esc(sv.name)} add to total"> add to total</label></span>`} <span class="pill mute">${trip().ok?fmtStay(trip().hrs):"24 h"} stay</span>${seaPill(sv)}</td>${vals.map((v,k)=>updCell(((v,k)=>{
         if(v===null||v===undefined) return `<td class="na">—</td>`;
         if(am[k]===null) return `<td class="txt">${esc(/^incl/i.test(v)||/^free/i.test(String(v).trim())?"Included":v)}</td>`;
-        return `<td class="num ${am[k]===mnp&&ns.some(n=>n!==mnp)?"min":""}">${am[k]===0?"Included":fmt(am[k])}${PK_SHORT.includes(a.icao)?"":`<span class="usd pk-d" title="${esc(pkDesc(v))}">${esc(pkDesc(v))}</span>`}</td>`;})(v,k),qs[k],sv,v)).join("")}</tr>`;
+        return `<td class="num ${am[k]===mnp&&ns.some(n=>n!==mnp)?"min":""}">${am[k]===0?(sv.overnightOnly&&!ovAuto()?"—":"Included"):fmt(am[k])}${PK_SHORT.includes(a.icao)?"":`<span class="usd pk-d" title="${esc(pkDesc(v))}">${esc(pkDesc(v))}</span>`}</td>`;})(v,k),qs[k],sv,v)).join("")}</tr>`;
     }
     /* hücrede bu uçuşun tutarı (birim × yolcu / crew / saat / adet); birim fiyat altında küçük */
     const lt=v=>{const x=isNum(v)?lineAmt(a,i,v):null; return x===null?v:x;};
