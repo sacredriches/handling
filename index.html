@@ -1496,8 +1496,8 @@ function exportCmpXlsx(all) {
     };
   });
   const lbl = [...new Set(hs.map(disbLbl).filter(Boolean))];
-  const dName = lbl.length === 1 ? lbl[0] : "Disbursement / admin fee";
-  const dNote = lbl.length > 1 ? hs.map(h => `${h.name}: ${disbLbl(h) || "disbursement"}`).join(" · ") : "Handler's percentage on the items it applies to";
+  const dName = disbRowLbl(hs);
+  const dNote = lbl.length && dName === "Disbursement" ? hs.map(h => `${h.name}: ${disbLbl(h) || "disbursement"}`).join(" · ") : "Handler's percentage on the items it applies to";
   const nz = v => v.some(x => isNum(x) && x !== 0);
   const feeTypes = [["sc", "Surcharges (night / weekend / holiday / overnight)", "Calculated by the panel for the times above"], ["ds", dName, dNote], ["pc", "Percentage items (card fee etc.)", ""]]
     .filter(([k]) => groups.some(c => nz(fee[c][k])));
