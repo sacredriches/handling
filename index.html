@@ -618,7 +618,7 @@ const gpuHrs=()=>isNum(state.gpuH)&&state.gpuH>=0?state.gpuH:1;
 const gpuU=s=>s&&isNum(s.gpuPer)?(isNum(state.gpuH)&&state.gpuH>=0?state.gpuH/s.gpuPer:1):gpuHrs();
 /* gt: kalış süresine bağlı otomatik ek ücret ("over" = kalış gtHours saati aşarsa ve geceleme değilse; "overnight" = gece yarısını geçip gtHours saati aşan kalış) */
 const gtNight=s=>{const t=trip(), h=isNum(s&&s.gtHours)?s.gtHours:2; return t.ok&&t.hrs>h+1e-9&&state.depD>state.arrD;};
-const gtOk=s=>{ if(!s||!s.gt) return true; const t=trip(), h=isNum(s.gtHours)?s.gtHours:2; if(!t.ok) return false; if(s.gt==="lt24") return t.hrs>h+1e-9&&t.hrs<24-1e-9; /* lt24: gtHours'u aşan, 24 saatten kısa her kalış (tarih değişse de) */
+const gtOk=s=>{ if(!s||!s.gt) return true; const t=trip(), h=isNum(s.gtHours)?s.gtHours:2; if(!t.ok) return false; if(s.gt==="any") return t.hrs>h+1e-9; /* any: gtHours'u aşan her kalış (ör. VRMM split handling, 3 saat) */ if(s.gt==="lt24") return t.hrs>h+1e-9&&t.hrs<24-1e-9; /* lt24: gtHours'u aşan, 24 saatten kısa her kalış (tarih değişse de) */
   return s.gt==="overnight"?gtNight(s):(t.hrs>h+1e-9&&!gtNight(s)); };
 /* hourBands: [[başlangıç, bitiş, kat], …] — geliş ve kalkışın yerel saatine düşen katların toplamı × birim fiyat (ör. TDPD ATC overtime: 20:00 sonrası 510, 21:00 sonrası 2×) */
 const hbMult=s=>[state.arrT,state.depT].reduce((t,T)=>{ const x=hhOf(T), b=x===null?null:s.hourBands.find(b=>x>=b[0]&&x<b[1]); return t+(b?b[2]:0); },0);
@@ -1496,8 +1496,8 @@ function exportCmpXlsx(all) {
     };
   });
   const lbl = [...new Set(hs.map(disbLbl).filter(Boolean))];
-  const dName = lbl.length === 1 ? lbl[0] : "Disbursement / admin fee";
-  const dNote = lbl.length > 1 ? hs.map(h => `${h.name}: ${disbLbl(h) || "disbursement"}`).join(" · ") : "Handler's percentage on the items it applies to";
+  const dName = disbRowLbl(hs);
+  const dNote = lbl.length && dName === "Disbursement" ? hs.map(h => `${h.name}: ${disbLbl(h) || "disbursement"}`).join(" · ") : "Handler's percentage on the items it applies to";
   const nz = v => v.some(x => isNum(x) && x !== 0);
   const feeTypes = [["sc", "Surcharges (night / weekend / holiday / overnight)", "Calculated by the panel for the times above"], ["ds", dName, dNote], ["pc", "Percentage items (card fee etc.)", ""]]
     .filter(([k]) => groups.some(c => nz(fee[c][k])));
