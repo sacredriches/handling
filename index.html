@@ -821,8 +821,9 @@ function holBase(a,p,h){ if(!Array.isArray(h.holidayOn)||!h.holidayOn.length) re
 /* holidayBy: handler'ın tatil oranı güne göre değişiyorsa {"AA-GG": oran}; listede olmayan tatilde ek ücret yok, geliş ve kalkıştan yüksek olan oran (ör. EGSS Universal: 25 Aralık %100, 26 Aralık %50) */
 const holRate=h=>!h?0:h.holidayBy?Math.max(...[state.arrD,state.depD].map(d=>h.holidayBy[String(d||"").slice(5)]||0)):(h.holiday||0);
 const holByTxt=h=>Object.entries(h.holidayBy).sort().map(([d,r])=>`${Number(d.slice(3))} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][Number(d.slice(0,2))-1]} +${Math.round(r*100)}%`).join(" · ");
+/* scMax (scOnce ile): gece, hafta sonu ve tatilden sadece en yüksek olanı alınır (ör. EDDV AHS: %25 / %25 / %50) */
 /* holWkOnce: tatil hafta sonuna denk gelirse ikisinden yüksek olan tek sefer alınır (ör. LGAV: hafta sonu / tatil %25) */
-function holAmt(a,p,h){ if(!holOn(a)||!h) return 0; const hr=holRate(h), x=(hr?Math.round(holBase(a,p,h)*hr*100)/100:0)+(h.holidayFlat?h.holidayFlat*(h.holPerLeg?(holLegs(a)||2):1):0); return h.holWkOnce?Math.max(0,Math.round((x-wkAmt(a,p,h,0))*100)/100):x; }
+function holAmt(a,p,h){ if(!holOn(a)||!h) return 0; const hr=holRate(h), x=(hr?Math.round(holBase(a,p,h)*hr*100)/100:0)+(h.holidayFlat?h.holidayFlat*(h.holPerLeg?(holLegs(a)||2):1):0); if(h.scMax){ const nt=hFlags(h).nt&&ntMan(a)!==false?nightBase(a,p,h)*(h.night||0)+nFlat(p,h):0; return Math.max(0,Math.round((x-Math.max(wkAmt(a,p,h,0),nt))*100)/100); } return h.holWkOnce?Math.max(0,Math.round((x-wkAmt(a,p,h,0))*100)/100):x; }
 /* yüzde kalemler (kart komisyonu vb.): işaretlenince toplamın (disbursement ve surcharge dahil) yüzdesi kadar eklenir */
 const pctVal=v=>{ if(isNum(v)) return v>1?v/100:v; const m=/(\d+(?:[.,]\d+)?)\s*%|%\s*(\d+(?:[.,]\d+)?)/.exec(String(v||"")); return m?Number((m[1]||m[2]).replace(",","."))/100:null; };
 /* pctNoSc: yüzde, surcharge hariç tutar üzerinden (ör. Saudia kart komisyonu) */
